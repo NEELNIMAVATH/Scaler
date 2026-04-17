@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SST Dashboard</title>
+
+<style>
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#0a0f2e;
+  color:white;
+  text-align:center;
+}
+
+.container{
+  max-width:400px;
+  margin:auto;
+  padding:20px;
+}
+
+.card{
+  background:#111630;
+  padding:20px;
+  border-radius:15px;
+  margin-top:20px;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:8px;
+  border:none;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  background:gold;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+video{
+  width:250px;
+  height:250px;
+  border-radius:50%;
+  background:black;
+  margin-top:10px;
+}
+
+.status{
+  margin-top:10px;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>SST Dashboard</h2>
+
+<!-- LOGIN -->
+<div class="card" id="login">
+<input id="id" placeholder="ID (neel)">
+<input id="pass" placeholder="Password (neel@2008)">
+<button onclick="login()">Login</button>
+<div class="status" id="loginStatus"></div>
+</div>
+
+<!-- STUDENT -->
+<div class="card" id="student" style="display:none;">
+<h3>Student Verification</h3>
+<video id="video1" autoplay muted playsinline></video>
+<div class="status" id="status1">Click start</div>
+<button onclick="startCamera('video1','status1')">Start Camera</button>
+<button onclick="scan('status1', nextParent)">Verify Student</button>
+</div>
+
+<!-- PARENT -->
+<div class="card" id="parent" style="display:none;">
+<h3>Parent Verification</h3>
+<video id="video2" autoplay muted playsinline></video>
+<div class="status" id="status2">Click start</div>
+<button onclick="startCamera('video2','status2')">Start Camera</button>
+<button onclick="scan('status2', showSyllabus)">Verify Parent</button>
+</div>
+
+<!-- SYLLABUS -->
+<div class="card" id="syllabus" style="display:none;">
+<h3>Syllabus Access</h3>
+<button onclick="viewPDF()">View PDF</button>
+<button onclick="downloadPDF()">Download PDF</button>
+</div>
+
+</div>
+
+<script>
+
+let currentStream = null;
+
+// LOGIN
+function login(){
+  const id = document.getElementById("id").value;
+  const pass = document.getElementById("pass").value;
+
+  if(id==="neel" && pass==="neel@2008"){
+    document.getElementById("login").style.display="none";
+    document.getElementById("student").style.display="block";
+  } else {
+    document.getElementById("loginStatus").innerText="Wrong credentials";
+  }
+}
+
+// CAMERA
+async function startCamera(videoId, statusId){
+  const status = document.getElementById(statusId);
+
+  try{
+    if(currentStream){
+      currentStream.getTracks().forEach(t=>t.stop());
+    }
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video:true
+    });
+
+    currentStream = stream;
+
+    const video = document.getElementById(videoId);
+    video.srcObject = stream;
+
+    status.innerText="Camera Ready ✅";
+
+  }catch(e){
+    status.innerText="Camera Blocked ❌ (Allow permission or use HTTPS)";
+  }
+}
+
+// FAKE SCAN
+function scan(statusId, callback){
+  const status = document.getElementById(statusId);
+
+  let steps = [
+    "Detecting face...",
+    "Analyzing features...",
+    "Matching identity...",
+    "Finalizing..."
+  ];
+
+  let i=0;
+
+  let interval = setInterval(()=>{
+    if(i<steps.length){
+      status.innerText = steps[i];
+      i++;
+    }else{
+      clearInterval(interval);
+      status.innerText="Verified ✅";
+
+      stopCamera();
+
+      setTimeout(callback,1000);
+    }
+  },800);
+}
+
+// STOP CAMERA
+function stopCamera(){
+  if(currentStream){
+    currentStream.getTracks().forEach(t=>t.stop());
+  }
+}
+
+// FLOW
+function nextParent(){
+  document.getElementById("student").style.display="none";
+  document.getElementById("parent").style.display="block";
+}
+
+function showSyllabus(){
+  document.getElementById("parent").style.display="none";
+  document.getElementById("syllabus").style.display="block";
+}
+
+// PDF
+function viewPDF(){
+  window.open("NSET.pdf","_blank");
+}
+
+function downloadPDF(){
+  const a = document.createElement("a");
+  a.href="NSET.pdf";
+  a.download="NSET.pdf";
+  a.click();
+}
+
+</script>
+
+</body>
+</html>
